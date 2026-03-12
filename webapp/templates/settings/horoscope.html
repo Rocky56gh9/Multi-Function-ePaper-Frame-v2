@@ -1,0 +1,87 @@
+{% extends "settings/dashboard.html" %}
+{% block title %}Horoscope Settings — ePaper Frame{% endblock %}
+
+{% block tab_content %}
+<div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+  <h2 class="font-semibold text-gray-900 mb-4">Horoscope Configuration</h2>
+
+  <form method="POST" action="/settings/horoscope" class="space-y-5">
+    <!-- Mode Selection -->
+    <fieldset>
+      <legend class="block text-sm font-medium text-gray-700 mb-2">Display Mode</legend>
+      <div class="flex gap-4">
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="radio" name="mode" value="rotation"
+                 {{ 'checked' if schedule.get('mode', 'rotation') == 'rotation' }}
+                 class="text-blue-600 focus:ring-blue-500"
+                 onchange="toggleMode()">
+          <span class="text-sm">Rotation</span>
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="radio" name="mode" value="hour_map"
+                 {{ 'checked' if schedule.get('mode') == 'hour_map' }}
+                 class="text-blue-600 focus:ring-blue-500"
+                 onchange="toggleMode()">
+          <span class="text-sm">Hour Map</span>
+        </label>
+      </div>
+      <p class="text-xs text-gray-500 mt-1">
+        <strong>Rotation</strong> cycles through selected signs. <strong>Hour Map</strong> shows a specific sign each hour.
+      </p>
+    </fieldset>
+
+    <!-- Rotation Mode -->
+    <div id="rotation-section" class="{{ 'hidden' if schedule.get('mode') == 'hour_map' }}">
+      <label class="block text-sm font-medium text-gray-700 mb-2">Select Signs to Rotate</label>
+      <div class="grid grid-cols-2 gap-2">
+        {% set all_signs = zodiac_signs or ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'] %}
+        {% set active_signs = schedule.get('rotation_signs', []) %}
+        {% for sign in all_signs %}
+          <label class="flex items-center gap-2 p-2 rounded-lg border border-gray-200 hover:bg-gray-50 cursor-pointer">
+            <input type="checkbox" name="rotation_signs" value="{{ sign }}"
+                   {{ 'checked' if sign in active_signs }}
+                   class="rounded text-blue-600 focus:ring-blue-500">
+            <span class="text-sm">{{ sign }}</span>
+          </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Hour Map Mode -->
+    <div id="hour-map-section" class="{{ '' if schedule.get('mode') == 'hour_map' else 'hidden' }}">
+      <label class="block text-sm font-medium text-gray-700 mb-2">Assign a Sign per Hour</label>
+      <div class="space-y-2 max-h-80 overflow-y-auto pr-1">
+        {% set all_signs = zodiac_signs or ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'] %}
+        {% set hour_map = schedule.get('hour_map', {}) %}
+        {% for hour in range(24) %}
+          <div class="flex items-center gap-3">
+            <span class="text-sm text-gray-600 w-16 flex-shrink-0 text-right font-mono">
+              {{ '%02d' | format(hour) }}:00
+            </span>
+            <select name="hour_{{ hour }}"
+                    class="flex-1 border border-gray-300 rounded-lg px-2 py-1.5 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+              <option value="skip" {{ 'selected' if hour_map.get(hour|string, 'skip') == 'skip' }}>Skip</option>
+              {% for sign in all_signs %}
+                <option value="{{ sign }}" {{ 'selected' if hour_map.get(hour|string) == sign }}>{{ sign }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <button type="submit"
+            class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 px-6 rounded-lg text-sm transition-colors">
+      Save Changes
+    </button>
+  </form>
+</div>
+
+<script>
+  function toggleMode() {
+    const mode = document.querySelector('input[name="mode"]:checked').value;
+    document.getElementById('rotation-section').classList.toggle('hidden', mode !== 'rotation');
+    document.getElementById('hour-map-section').classList.toggle('hidden', mode !== 'hour_map');
+  }
+</script>
+{% endblock %}

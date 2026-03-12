@@ -1,0 +1,29 @@
+# Runtime config (contains API keys)
+config/secrets.json
+config/horoscope_schedule.json
+config/horoscope_cache.json
+config/health.json
+config/setup_complete.flag
+
+# Generated scripts (created from templates at setup)
+scripts/dadjokes.py
+scripts/showerthoughts.py
+scripts/weatherstation.py
+
+# Logs
+logs/
+
+# Cache
+cache/
+__pycache__/
+*.pyc
+
+# Temp files
+new_crontab
+*.swp
+*.swo
+.DS_Store
+
+# IDE
+.vscode/
+.idea/

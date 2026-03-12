@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Settings — ePaper Frame{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+  <!-- Device Status Summary -->
+  <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-6">
+    <div class="flex flex-wrap gap-4 text-sm">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-green-500"></span>
+        <span class="text-gray-500">Last update:</span>
+        <span class="font-medium">{{ status.last_update or 'Never' }}</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="text-gray-500">Showing:</span>
+        <span class="font-medium">{{ status.current_content or 'N/A' }}</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="text-gray-500">IP:</span>
+        <span class="font-mono font-medium">{{ status.ip_address or 'Unknown' }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab Navigation -->
+  <nav class="flex border-b border-gray-200 mb-6 overflow-x-auto">
+    {% set tabs = [
+      ('wifi', 'WiFi'),
+      ('content', 'Content'),
+      ('horoscope', 'Horoscope'),
+      ('schedule', 'Schedule'),
+      ('system', 'System')
+    ] %}
+    {% for tab_id, tab_label in tabs %}
+      <a href="/settings/{{ tab_id }}"
+         class="tab-link px-4 py-3 text-sm font-medium whitespace-nowrap border-b-2 transition-colors
+           {% if active_tab == tab_id %}
+             border-blue-600 text-blue-600
+           {% else %}
+             border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300
+           {% endif %}">
+        {{ tab_label }}
+      </a>
+    {% endfor %}
+  </nav>
+
+  <!-- Tab Content -->
+  <div class="tab-content">
+    {% block tab_content %}
+      <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 text-center text-gray-500">
+        Select a tab above to view and edit settings.
+      </div>
+    {% endblock %}
+  </div>
+</div>
+{% endblock %}

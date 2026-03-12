@@ -1,0 +1,190 @@
+{% extends "settings/dashboard.html" %}
+{% block title %}Content Sources — ePaper Frame{% endblock %}
+
+{% block tab_content %}
+<div class="space-y-6">
+  <!-- Reddit -->
+  <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="font-semibold text-gray-900">Reddit</h2>
+      {% if reddit.status %}
+        <span class="flex items-center gap-1 text-xs font-medium text-green-700 bg-green-100 px-2 py-1 rounded-full">
+          <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+          </svg>
+          Connected
+        </span>
+      {% else %}
+        <span class="flex items-center gap-1 text-xs font-medium text-red-700 bg-red-100 px-2 py-1 rounded-full">
+          <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+          Not Connected
+        </span>
+      {% endif %}
+    </div>
+
+    <div class="text-sm text-gray-600 mb-4 space-y-1">
+      <p>Client ID: <span class="font-mono">{{ reddit.client_id_masked or 'Not set' }}</span></p>
+      <p>User Agent: <span class="font-mono">{{ reddit.user_agent or 'Not set' }}</span></p>
+    </div>
+
+    <form method="POST" action="/settings/content/reddit" class="space-y-3">
+      <details class="text-sm">
+        <summary class="text-blue-600 hover:underline cursor-pointer font-medium">Update credentials</summary>
+        <div class="mt-3 space-y-3">
+          <div>
+            <label for="reddit_client_id" class="block text-sm font-medium text-gray-700 mb-1">Client ID</label>
+            <input type="text" id="reddit_client_id" name="client_id"
+                   placeholder="New client ID"
+                   class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm font-mono focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+          </div>
+          <div>
+            <label for="reddit_client_secret" class="block text-sm font-medium text-gray-700 mb-1">Client Secret</label>
+            <input type="password" id="reddit_client_secret" name="client_secret"
+                   placeholder="New client secret"
+                   class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm font-mono focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+          </div>
+          <div>
+            <label for="reddit_user_agent" class="block text-sm font-medium text-gray-700 mb-1">User Agent</label>
+            <input type="text" id="reddit_user_agent" name="user_agent"
+                   value="{{ reddit.user_agent or 'ePaperFrame/1.0' }}"
+                   class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+          </div>
+          <div class="flex gap-2">
+            <button type="submit" name="action" value="save"
+                    class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg text-sm transition-colors">
+              Save
+            </button>
+            <button type="submit" name="action" value="test"
+                    class="border border-gray-300 text-gray-700 font-medium py-2 px-4 rounded-lg text-sm hover:bg-gray-50 transition-colors">
+              Test Connection
+            </button>
+          </div>
+        </div>
+      </details>
+    </form>
+  </div>
+
+  <!-- OpenWeather -->
+  <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="font-semibold text-gray-900">OpenWeather</h2>
+      {% if weather.status %}
+        <span class="flex items-center gap-1 text-xs font-medium text-green-700 bg-green-100 px-2 py-1 rounded-full">
+          <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+          </svg>
+          Connected
+        </span>
+      {% else %}
+        <span class="flex items-center gap-1 text-xs font-medium text-red-700 bg-red-100 px-2 py-1 rounded-full">
+          <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+          Not Connected
+        </span>
+      {% endif %}
+    </div>
+
+    <div class="text-sm text-gray-600 mb-4 space-y-1">
+      <p>API Key: <span class="font-mono">{{ weather.api_key_masked or 'Not set' }}</span></p>
+      <p>Location: <span>{{ weather.zip_code or 'Not set' }}, {{ weather.country or '' }}</span></p>
+    </div>
+
+    <form method="POST" action="/settings/content/weather" class="space-y-3">
+      <details class="text-sm">
+        <summary class="text-blue-600 hover:underline cursor-pointer font-medium">Update settings</summary>
+        <div class="mt-3 space-y-3">
+          <div>
+            <label for="weather_api_key" class="block text-sm font-medium text-gray-700 mb-1">API Key</label>
+            <input type="text" id="weather_api_key" name="api_key"
+                   placeholder="New OpenWeather API key"
+                   class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm font-mono focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="weather_zip" class="block text-sm font-medium text-gray-700 mb-1">Zip Code</label>
+              <input type="text" id="weather_zip" name="zip_code"
+                     value="{{ weather.zip_code or '' }}"
+                     class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+            </div>
+            <div>
+              <label for="weather_country" class="block text-sm font-medium text-gray-700 mb-1">Country</label>
+              <select id="weather_country" name="country"
+                      class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                <option value="US" {{ 'selected' if weather.country == 'US' }}>US</option>
+                <option value="GB" {{ 'selected' if weather.country == 'GB' }}>GB</option>
+                <option value="CA" {{ 'selected' if weather.country == 'CA' }}>CA</option>
+                <option value="AU" {{ 'selected' if weather.country == 'AU' }}>AU</option>
+                <option value="DE" {{ 'selected' if weather.country == 'DE' }}>DE</option>
+                <option value="FR" {{ 'selected' if weather.country == 'FR' }}>FR</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button type="submit" name="action" value="save"
+                    class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg text-sm transition-colors">
+              Save
+            </button>
+            <button type="submit" name="action" value="test"
+                    class="border border-gray-300 text-gray-700 font-medium py-2 px-4 rounded-lg text-sm hover:bg-gray-50 transition-colors">
+              Test Connection
+            </button>
+          </div>
+        </div>
+      </details>
+    </form>
+  </div>
+
+  <!-- API Ninjas -->
+  <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="font-semibold text-gray-900">API Ninjas</h2>
+      {% if ninjas.status %}
+        <span class="flex items-center gap-1 text-xs font-medium text-green-700 bg-green-100 px-2 py-1 rounded-full">
+          <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+          </svg>
+          Connected
+        </span>
+      {% else %}
+        <span class="flex items-center gap-1 text-xs font-medium text-red-700 bg-red-100 px-2 py-1 rounded-full">
+          <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+          Not Connected
+        </span>
+      {% endif %}
+    </div>
+
+    <div class="text-sm text-gray-600 mb-4">
+      <p>API Key: <span class="font-mono">{{ ninjas.api_key_masked or 'Not set' }}</span></p>
+    </div>
+
+    <form method="POST" action="/settings/content/ninjas" class="space-y-3">
+      <details class="text-sm">
+        <summary class="text-blue-600 hover:underline cursor-pointer font-medium">Update key</summary>
+        <div class="mt-3 space-y-3">
+          <div>
+            <label for="ninjas_api_key" class="block text-sm font-medium text-gray-700 mb-1">API Key</label>
+            <input type="text" id="ninjas_api_key" name="api_key"
+                   placeholder="New API Ninjas key"
+                   class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm font-mono focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+          </div>
+          <div class="flex gap-2">
+            <button type="submit" name="action" value="save"
+                    class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg text-sm transition-colors">
+              Save
+            </button>
+            <button type="submit" name="action" value="test"
+                    class="border border-gray-300 text-gray-700 font-medium py-2 px-4 rounded-lg text-sm hover:bg-gray-50 transition-colors">
+              Test Connection
+            </button>
+          </div>
+        </div>
+      </details>
+    </form>
+  </div>
+</div>
+{% endblock %}

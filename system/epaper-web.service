@@ -1,0 +1,16 @@
+[Unit]
+Description=ePaper Frame Web Server
+After=network.target epaper-setup.service
+Wants=epaper-setup.service
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/home/pi/Multi-Function-ePaper-Frame-v2
+Environment=PYTHONPATH=/home/pi/Multi-Function-ePaper-Frame-v2
+ExecStart=/usr/local/bin/gunicorn --bind 0.0.0.0:80 --workers 2 --timeout 120 webapp.app:app
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,24 @@
+[Unit]
+Description=ePaper Frame Boot Mode Detection
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/home/pi/Multi-Function-ePaper-Frame-v2
+Environment=PYTHONPATH=/home/pi/Multi-Function-ePaper-Frame-v2
+ExecStart=/bin/bash -c '\
+  if [ ! -f /home/pi/Multi-Function-ePaper-Frame-v2/config/setup_complete.flag ]; then \
+    echo "First boot: starting AP mode for setup wizard..."; \
+    systemctl start hostapd; \
+    systemctl start dnsmasq; \
+    ip addr flush dev wlan0; \
+    ip addr add 192.168.4.1/24 dev wlan0; \
+    ip link set wlan0 up; \
+  else \
+    echo "Config found: starting normal mode..."; \
+  fi'
+
+[Install]
+WantedBy=multi-user.target

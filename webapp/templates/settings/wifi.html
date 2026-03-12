@@ -1,0 +1,94 @@
+{% extends "settings/dashboard.html" %}
+{% block title %}WiFi Settings — ePaper Frame{% endblock %}
+
+{% block tab_content %}
+<div class="space-y-6">
+  <!-- Current Connection -->
+  <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+    <h2 class="font-semibold text-gray-900 mb-4">Current Connection</h2>
+    {% if connection %}
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+        <div>
+          <span class="text-gray-500 block">Network</span>
+          <span class="font-medium">{{ connection.ssid }}</span>
+        </div>
+        <div>
+          <span class="text-gray-500 block">IP Address</span>
+          <span class="font-mono font-medium">{{ connection.ip }}</span>
+        </div>
+        <div>
+          <span class="text-gray-500 block">Signal Strength</span>
+          <div class="flex items-center gap-2">
+            <div class="w-16 bg-gray-200 rounded-full h-2">
+              <div class="bg-green-500 h-2 rounded-full" style="width: {{ connection.signal }}%"></div>
+            </div>
+            <span class="font-medium">{{ connection.signal }}%</span>
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <p class="text-sm text-gray-500">Not connected to any network.</p>
+    {% endif %}
+  </div>
+
+  <!-- Saved Networks -->
+  <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+    <h2 class="font-semibold text-gray-900 mb-4">Saved Networks</h2>
+    {% if saved_networks %}
+      <ul class="divide-y divide-gray-100">
+        {% for net in saved_networks %}
+          <li class="flex items-center justify-between py-3">
+            <div class="flex items-center gap-3">
+              <svg class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.14 0M1.394 9.393c5.857-5.858 15.355-5.858 21.213 0" />
+              </svg>
+              <span class="text-sm font-medium">{{ net.ssid }}</span>
+              {% if net.active %}
+                <span class="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full">Connected</span>
+              {% endif %}
+            </div>
+            <form method="POST" action="/settings/wifi/remove" class="inline">
+              <input type="hidden" name="ssid" value="{{ net.ssid }}">
+              <button type="submit" class="text-xs text-red-600 hover:text-red-800 hover:underline">Remove</button>
+            </form>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="text-sm text-gray-500">No saved networks.</p>
+    {% endif %}
+  </div>
+
+  <!-- Add Network -->
+  <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+    <h2 class="font-semibold text-gray-900 mb-4">Add Network</h2>
+
+    {% if status_message %}
+      <div class="rounded-lg px-4 py-3 text-sm mb-4
+        {% if status_success %}bg-green-50 text-green-800 border border-green-200
+        {% else %}bg-red-50 text-red-800 border border-red-200{% endif %}">
+        {{ status_message }}
+      </div>
+    {% endif %}
+
+    <form method="POST" action="/settings/wifi/add" class="space-y-4">
+      <div>
+        <label for="ssid" class="block text-sm font-medium text-gray-700 mb-1">Network Name (SSID)</label>
+        <input type="text" id="ssid" name="ssid" required
+               placeholder="Enter network name"
+               class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+      </div>
+      <div>
+        <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+        <input type="password" id="password" name="password"
+               placeholder="Enter WiFi password"
+               class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+      </div>
+      <button type="submit"
+              class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg text-sm transition-colors">
+        Connect
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Horoscope — ePaper Frame Setup{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto">
+  <!-- Progress Bar -->
+  <div class="mb-8">
+    <div class="flex justify-between text-xs text-gray-500 mb-1">
+      <span>Step 5 of 7</span>
+      <span>Horoscope</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" style="width: 71.4%"></div>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+    <h1 class="text-2xl font-bold text-gray-900 mb-2">Horoscope Setup</h1>
+    <p class="text-gray-600 mb-6">Configure which zodiac signs appear on your display.</p>
+
+    {% if test_result %}
+      <div class="bg-green-50 text-green-800 border border-green-200 rounded-lg px-4 py-3 text-sm mb-4 flex items-center gap-2">
+        <svg class="h-5 w-5 text-green-600 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+        </svg>
+        {{ test_result }}
+      </div>
+    {% endif %}
+
+    {% if error %}
+      <div class="bg-red-50 text-red-800 border border-red-200 rounded-lg px-4 py-3 text-sm mb-4">
+        {{ error }}
+      </div>
+    {% endif %}
+
+    <form method="POST" action="/wizard/horoscope" class="space-y-4">
+      <div>
+        <label for="api_key" class="block text-sm font-medium text-gray-700 mb-1">API Ninjas Key</label>
+        <input type="text" id="api_key" name="api_key" required
+               value="{{ request.form.get('api_key', '') }}"
+               placeholder="Your API Ninjas key"
+               class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm font-mono focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+        <p class="text-xs text-gray-500 mt-1">
+          Get a key at <a href="https://api-ninjas.com" target="_blank" rel="noopener" class="text-blue-600 underline">api-ninjas.com</a>
+        </p>
+      </div>
+
+      <!-- Mode Selection -->
+      <fieldset>
+        <legend class="block text-sm font-medium text-gray-700 mb-2">Display Mode</legend>
+        <div class="flex gap-4">
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input type="radio" name="mode" value="rotation" checked
+                   class="text-blue-600 focus:ring-blue-500"
+                   onchange="toggleMode()">
+            <span class="text-sm">Rotation</span>
+          </label>
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input type="radio" name="mode" value="hour_map"
+                   class="text-blue-600 focus:ring-blue-500"
+                   onchange="toggleMode()">
+            <span class="text-sm">Hour Map</span>
+          </label>
+        </div>
+        <p class="text-xs text-gray-500 mt-1">
+          <strong>Rotation</strong> cycles through selected signs. <strong>Hour Map</strong> shows a specific sign each hour.
+        </p>
+      </fieldset>
+
+      <!-- Rotation Mode: Zodiac Checkboxes -->
+      <div id="rotation-section">
+        <label class="block text-sm font-medium text-gray-700 mb-2">Select Signs to Rotate</label>
+        <div class="grid grid-cols-2 gap-2">
+          {% set default_signs = zodiac_signs or ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'] %}
+          {% for sign in default_signs %}
+            <label class="flex items-center gap-2 p-2 rounded-lg border border-gray-200 hover:bg-gray-50 cursor-pointer">
+              <input type="checkbox" name="rotation_signs" value="{{ sign }}"
+                     class="rounded text-blue-600 focus:ring-blue-500">
+              <span class="text-sm">{{ sign }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Hour Map Mode: 24 Dropdowns -->
+      <div id="hour-map-section" class="hidden">
+        <label class="block text-sm font-medium text-gray-700 mb-2">Assign a Sign per Hour</label>
+        <div class="space-y-2 max-h-80 overflow-y-auto pr-1">
+          {% for hour in range(24) %}
+            <div class="flex items-center gap-3">
+              <span class="text-sm text-gray-600 w-16 flex-shrink-0 text-right font-mono">
+                {{ '%02d' | format(hour) }}:00
+              </span>
+              <select name="hour_{{ hour }}"
+                      class="flex-1 border border-gray-300 rounded-lg px-2 py-1.5 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                <option value="skip">Skip</option>
+                {% for sign in default_signs %}
+                  <option value="{{ sign }}">{{ sign }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="flex gap-3 pt-2">
+        <a href="/wizard/weather"
+           class="flex-1 text-center border border-gray-300 text-gray-700 font-medium py-2.5 px-4 rounded-lg hover:bg-gray-50 transition-colors">
+          Back
+        </a>
+        <button type="submit"
+                class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 px-4 rounded-lg transition-colors">
+          Next
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  function toggleMode() {
+    const mode = document.querySelector('input[name="mode"]:checked').value;
+    document.getElementById('rotation-section').classList.toggle('hidden', mode !== 'rotation');
+    document.getElementById('hour-map-section').classList.toggle('hidden', mode !== 'hour_map');
+  }
+</script>
+{% endblock %}

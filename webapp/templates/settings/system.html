@@ -1,0 +1,102 @@
+{% extends "settings/dashboard.html" %}
+{% block title %}System — ePaper Frame{% endblock %}
+
+{% block tab_content %}
+<div class="space-y-6">
+  <!-- Device Info -->
+  <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+    <h2 class="font-semibold text-gray-900 mb-4">Device Information</h2>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+      <div>
+        <span class="text-gray-500 block">Hostname</span>
+        <span class="font-medium">{{ device.hostname or 'Unknown' }}</span>
+      </div>
+      <div>
+        <span class="text-gray-500 block">IP Address</span>
+        <span class="font-mono font-medium">{{ device.ip or 'Unknown' }}</span>
+      </div>
+      <div>
+        <span class="text-gray-500 block">Uptime</span>
+        <span class="font-medium">{{ device.uptime or 'Unknown' }}</span>
+      </div>
+      <div>
+        <span class="text-gray-500 block">CPU Temperature</span>
+        <span class="font-medium {% if device.cpu_temp and device.cpu_temp > 70 %}text-red-600{% endif %}">
+          {{ device.cpu_temp }}°C{% if not device.cpu_temp %}Unknown{% endif %}
+        </span>
+      </div>
+      <div class="sm:col-span-2">
+        <span class="text-gray-500 block mb-1">Disk Usage</span>
+        <div class="flex items-center gap-3">
+          <div class="flex-1 bg-gray-200 rounded-full h-2.5">
+            <div class="h-2.5 rounded-full
+              {% if device.disk_percent and device.disk_percent > 90 %}bg-red-500
+              {% elif device.disk_percent and device.disk_percent > 70 %}bg-amber-500
+              {% else %}bg-blue-500{% endif %}"
+              style="width: {{ device.disk_percent or 0 }}%"></div>
+          </div>
+          <span class="text-sm font-medium w-20 text-right">{{ device.disk_used or '?' }} / {{ device.disk_total or '?' }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Health Status -->
+  <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+    <h2 class="font-semibold text-gray-900 mb-4">Content Health</h2>
+    <div class="space-y-3">
+      {% set sources = ['Dad Jokes', 'Shower Thoughts', 'Weather', 'Horoscope'] %}
+      {% for source in sources %}
+        {% set info = health.get(source, {}) %}
+        <div class="flex items-center justify-between py-2 border-b border-gray-100 last:border-0">
+          <div class="flex items-center gap-2">
+            {% if info.get('ok') %}
+              <span class="w-2.5 h-2.5 rounded-full bg-green-500"></span>
+            {% else %}
+              <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>
+            {% endif %}
+            <span class="text-sm font-medium">{{ source }}</span>
+          </div>
+          <span class="text-xs text-gray-500">
+            {% if info.get('last_success') %}
+              Last success: {{ info.last_success }}
+            {% else %}
+              No successful update recorded
+            {% endif %}
+          </span>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+    <h2 class="font-semibold text-gray-900 mb-4">Actions</h2>
+    <div class="flex flex-wrap gap-3">
+      <form method="POST" action="/settings/restart" class="inline">
+        <button type="submit"
+                onclick="return confirm('Are you sure you want to restart the device?')"
+                class="bg-amber-600 hover:bg-amber-700 text-white font-medium py-2 px-4 rounded-lg text-sm transition-colors">
+          Restart Device
+        </button>
+      </form>
+      <form method="POST" action="/settings/reset-setup" class="inline">
+        <button type="submit"
+                onclick="return confirm('This will reset all settings and re-enter setup mode. Are you sure?')"
+                class="bg-red-600 hover:bg-red-700 text-white font-medium py-2 px-4 rounded-lg text-sm transition-colors">
+          Re-enter Setup Mode
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Log Viewer -->
+  <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+    <h2 class="font-semibold text-gray-900 mb-4">Recent Logs</h2>
+    <div class="bg-gray-900 rounded-lg p-4 overflow-x-auto max-h-96 overflow-y-auto">
+      <pre class="text-xs text-green-400 font-mono leading-relaxed whitespace-pre-wrap">{% if logs %}{% for line in logs %}{{ line }}
+{% endfor %}{% else %}No log entries available.{% endif %}</pre>
+    </div>
+  </div>
+</div>
+{% endblock %}

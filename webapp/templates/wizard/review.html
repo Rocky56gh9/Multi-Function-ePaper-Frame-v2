@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Review — ePaper Frame Setup{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto">
+  <!-- Progress Bar -->
+  <div class="mb-8">
+    <div class="flex justify-between text-xs text-gray-500 mb-1">
+      <span>Step 7 of 7</span>
+      <span>Review</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" style="width: 100%"></div>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+    <h1 class="text-2xl font-bold text-gray-900 mb-2">Review Your Settings</h1>
+    <p class="text-gray-600 mb-6">Confirm everything looks correct before completing setup.</p>
+
+    <div class="space-y-4">
+      <!-- WiFi -->
+      <div class="border border-gray-200 rounded-lg p-4">
+        <div class="flex items-center justify-between mb-1">
+          <h3 class="font-semibold text-gray-900 text-sm">WiFi</h3>
+          <a href="/wizard/wifi" class="text-xs text-blue-600 hover:underline">Edit</a>
+        </div>
+        <p class="text-sm text-gray-600">Network: <strong>{{ config.wifi_ssid }}</strong></p>
+        <p class="text-sm text-gray-600">Country: <strong>{{ config.wifi_country }}</strong></p>
+      </div>
+
+      <!-- Reddit -->
+      <div class="border border-gray-200 rounded-lg p-4">
+        <div class="flex items-center justify-between mb-1">
+          <h3 class="font-semibold text-gray-900 text-sm">Reddit API</h3>
+          <a href="/wizard/reddit" class="text-xs text-blue-600 hover:underline">Edit</a>
+        </div>
+        <p class="text-sm text-gray-600">Status: <strong class="text-green-700">Configured</strong></p>
+        <p class="text-sm text-gray-600">Client ID: <span class="font-mono text-xs">{{ config.reddit_client_id[:6] }}...{{ config.reddit_client_id[-4:] }}</span></p>
+      </div>
+
+      <!-- Weather -->
+      <div class="border border-gray-200 rounded-lg p-4">
+        <div class="flex items-center justify-between mb-1">
+          <h3 class="font-semibold text-gray-900 text-sm">Weather</h3>
+          <a href="/wizard/weather" class="text-xs text-blue-600 hover:underline">Edit</a>
+        </div>
+        <p class="text-sm text-gray-600">Location: <strong>{{ config.weather_zip }}, {{ config.weather_country }}</strong></p>
+      </div>
+
+      <!-- Horoscope -->
+      <div class="border border-gray-200 rounded-lg p-4">
+        <div class="flex items-center justify-between mb-1">
+          <h3 class="font-semibold text-gray-900 text-sm">Horoscope</h3>
+          <a href="/wizard/horoscope" class="text-xs text-blue-600 hover:underline">Edit</a>
+        </div>
+        <p class="text-sm text-gray-600">
+          Mode: <strong>{{ config.horoscope_mode | capitalize }}</strong>
+        </p>
+        {% if config.horoscope_mode == 'rotation' %}
+          <p class="text-sm text-gray-600">Signs: <strong>{{ config.horoscope_signs | length }} selected</strong></p>
+        {% else %}
+          <p class="text-sm text-gray-600">Hour map: <strong>24-hour schedule configured</strong></p>
+        {% endif %}
+      </div>
+
+      <!-- Schedule -->
+      <div class="border border-gray-200 rounded-lg p-4">
+        <div class="flex items-center justify-between mb-1">
+          <h3 class="font-semibold text-gray-900 text-sm">Schedule</h3>
+          <a href="/wizard/schedule" class="text-xs text-blue-600 hover:underline">Edit</a>
+        </div>
+        <p class="text-sm text-gray-600">Active: <strong>{{ config.wake_time }} &mdash; {{ config.sleep_time }}</strong></p>
+        <div class="flex gap-2 mt-2 text-xs">
+          <span class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded">:00 {{ config.slot_00 }}</span>
+          <span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded">:15 {{ config.slot_15 }}</span>
+          <span class="bg-purple-100 text-purple-800 px-2 py-0.5 rounded">:30 {{ config.slot_30 }}</span>
+          <span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded">:45 {{ config.slot_45 }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Warning -->
+    <div class="bg-amber-50 border border-amber-200 rounded-lg p-4 mt-6 flex items-start gap-3">
+      <svg class="h-5 w-5 text-amber-600 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+      </svg>
+      <div class="text-sm text-amber-800">
+        <strong>Heads up:</strong> Your device will restart and connect to your WiFi network. You'll need to access the settings page via your home network after setup completes.
+      </div>
+    </div>
+
+    <form method="POST" action="/wizard/complete" class="mt-6">
+      <div class="flex gap-3">
+        <a href="/wizard/schedule"
+           class="flex-1 text-center border border-gray-300 text-gray-700 font-medium py-2.5 px-4 rounded-lg hover:bg-gray-50 transition-colors">
+          Back
+        </a>
+        <button type="submit"
+                class="flex-1 bg-green-600 hover:bg-green-700 text-white font-medium py-2.5 px-4 rounded-lg transition-colors">
+          Complete Setup
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
